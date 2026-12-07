@@ -2,10 +2,31 @@
   "expo": {
     "name": "App-Ocr-Camera",
     "slug": "App-Ocr-Camera",
+    "scheme": "app-ocr-camera",
     "version": "1.0.0",
     "orientation": "portrait",
+    "platforms": ["android"],
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Izinkan App-Ocr-Camera menggunakan kamera untuk memindai dokumen identitas.",
+          "recordAudioAndroid": false
+        }
+      ],
+      [
+        "expo-ai-kit",
+        {
+          "vision": [
+            "text-recognition"
+          ]
+        }
+      ],
+      "expo-router",
+      "expo-status-bar"
+    ],
     "ios": {
       "supportsTablet": true
     },
@@ -15,7 +36,11 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ],
+      "package": "com.daniexs.AppOcrCamera"
     },
     "web": {
       "favicon": "./assets/favicon.png"
