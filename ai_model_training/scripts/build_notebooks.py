@@ -316,7 +316,6 @@ if RUN_MODE != "EXPORT_ONLY":
 '''),
         md("## 6. Test metrics: JSON, field, document, NIK/tanggal, CER"),
         py('''if RUN_MODE != "EXPORT_ONLY":
-    from collections import Counter
     def norm(x): return "" if x is None else str(x).strip().casefold()
     def cer(a,b):
         a,b=norm(a),norm(b); prev=list(range(len(b)+1))
@@ -325,7 +324,7 @@ if RUN_MODE != "EXPORT_ONLY":
             for j,cb in enumerate(b,1): cur.append(min(cur[-1]+1,prev[j]+1,prev[j-1]+(ca!=cb)))
             prev=cur
         return prev[-1]/max(1,len(a))
-    fields=Counter(); json_ok=doc_ok=nik_ok=date_ok=0; cer_values=[]; comparisons=[]
+    fields={key:{"tp":0,"fp":0,"fn":0,"exact":0,"n":0} for key in SCHEMA}; json_ok=doc_ok=nik_ok=date_ok=0; cer_values=[]; comparisons=[]
     model.eval()
     for r in test_records:
         raw=dataset[r["index"]]["image"]; img=raw.convert("RGB") if isinstance(raw,Image.Image) else Image.open(raw).convert("RGB")
@@ -339,11 +338,15 @@ if RUN_MODE != "EXPORT_ONLY":
         gt=r["target"]; exact=[]
         for key in SCHEMA:
             ok=norm(pred.get(key))==norm(gt.get(key)); exact.append(ok)
-            c=fields[key]; c.update({"tp":int(ok),"fp":int(not ok and bool(pred.get(key))),"fn":int(not ok and bool(gt.get(key)))})
+            c=fields[key]
+            c["tp"] += int(ok and bool(gt.get(key)))
+            c["fp"] += int(not ok and bool(pred.get(key)))
+            c["fn"] += int(not ok and bool(gt.get(key)))
+            c["exact"] += int(ok); c["n"] += 1
             if isinstance(gt.get(key),str): cer_values.append(cer(pred.get(key),gt.get(key)))
         doc=all(exact); doc_ok+=int(doc); nik_ok+=int(norm(pred.get("nik"))==norm(gt.get("nik"))); date_ok+=int(norm(pred.get("tanggal_lahir"))==norm(gt.get("tanggal_lahir")))
         comparisons.append({"image_index":r["index"],"ground_truth":gt,"prediction":pred,"json_parse_success":bool(pred)})
-    fmetrics={k:{"exact_match":v["tp"]/(v["tp"]+v["fp"]+v["fn"] or 1),"precision":v["tp"]/(v["tp"]+v["fp"] or 1),"recall":v["tp"]/(v["tp"]+v["fn"] or 1),"f1":2*v["tp"]/(2*v["tp"]+v["fp"]+v["fn"] or 1)} for k,v in fields.items()}
+    fmetrics={k:{"exact_match":v["exact"]/(v["n"] or 1),"precision":v["tp"]/(v["tp"]+v["fp"] or 1),"recall":v["tp"]/(v["tp"]+v["fn"] or 1),"f1":2*v["tp"]/(2*v["tp"]+v["fp"]+v["fn"] or 1)} for k,v in fields.items()}
     metrics={"test_documents":len(test_records),"json_parse_success_rate":json_ok/max(1,len(test_records)),"document_exact_match":doc_ok/max(1,len(test_records)),"nik_exact_match":nik_ok/max(1,len(test_records)),"birth_date_exact_match":date_ok/max(1,len(test_records)),"field_metrics":fmetrics,"mean_character_error_rate":sum(cer_values)/max(1,len(cer_values)),"comparisons":comparisons}
     (dirs["evaluation"]/"metrics.json").write_text(json.dumps(metrics,ensure_ascii=False,indent=2))
     for cmp in comparisons[:3]:
