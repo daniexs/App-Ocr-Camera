@@ -1,82 +1,30 @@
-# Specialized Indonesian KTP AI
+# Indonesian KTP Donut training pipeline
 
-Workspace training Python untuk document understanding KTP. Source dikembangkan di VS Code, training direncanakan berjalan di Google Colab GPU, dan artefak final ditargetkan ONNX Runtime Android. Aplikasi Expo, OCR Android, dan backend tidak diubah.
+Satu notebook Colab untuk fine-tuning OCR-free Donut dari gambar KTP ke JSON. Aplikasi Expo dan kode produksi tidak menjadi bagian dari proyek ini.
 
-## Status pekerjaan
+## Dataset dan model
 
-Tahap 1 (audit/reset) dan tahap 2 (infrastruktur Colab) sudah disiapkan. Tidak ada full dataset download atau training yang dijalankan. Seluruh alur Colab berada dalam satu notebook dan berurutan dalam satu runtime agar sesi tidak perlu diputus saat berpindah tahap.
+- Dataset: [cloverx-id/indonesian-id-card-dummy](https://huggingface.co/datasets/cloverx-id/indonesian-id-card-dummy), revision `872d9996ef00c205457b5745e74ca74646eb017f`, lisensi CC BY 4.0.
+- Model dasar: [naver-clova-ix/donut-base](https://huggingface.co/naver-clova-ix/donut-base), lisensi MIT. Checkpoint ini pretrained-only dan ditujukan untuk fine-tuning. Donut memproses gambar langsung tanpa OCR eksternal.
+- Metadata audit terdahulu: `flat` 12 shard / 12,450,147,842 byte; `augmented` 55 shard / 22,539,983,349 byte. Dataset card/viewer menunjukkan 24.000 flat dan 108.804 augmented. Pemeriksaan seluruh image/annotation, duplikasi, dan kebocoran belum dilakukan. Temuan awal berada di [dataset_audit.md](reports/dataset_audit.md).
+- Contoh baris yang diperiksa sebelumnya menunjukkan `annotations_json.text_fields` berisi teks semantik dan bbox pixel. Notebook membaca contoh aktual lagi sebelum konversi; format ini tidak dianggap setara dengan JSON final tanpa validasi.
 
-Ground truth baru dari Hugging Face bersifat field-level: teks field dan kotak pixel. Itu belum merupakan urutan token OCR ML Kit dengan label BIO. Parser/alignment serta training yang realistis masih harus diselesaikan pada tahap berikutnya sebelum bagian persiapan data dan training dapat dijalankan.
+## Menjalankan di Colab
 
-## Dataset yang diaudit
+1. Push folder `ai_model_training` ke branch `aiDev`, buka `notebooks/KTP_AI_Colab.ipynb` di Colab, dan pilih runtime GPU.
+2. Jalankan cell dari atas sampai bawah dalam sesi yang sama. Notebook meminta URL HTTPS repository (tanpa token) bila source belum ada, memasang dependency tanpa mengganti PyTorch CUDA Colab, lalu mount Drive.
+3. Default `RUN_MODE = "QUICK_TEST"` mengambil maksimal 64 row dari config `flat` melalui Dataset Viewer, membatasi byte gambar preview, memeriksa schema/anotasi/bbox, menampilkan gambar+JSON, membuat schema dan split, lalu mencoba satu epoch.
+4. Untuk full fine-tuning, set `RUN_MODE = "FULL_TRAIN"`. Preflight mensyaratkan ruang lokal konservatif (ukuran Parquet flat x2 + 8 GiB). Loader menggunakan cache Drive agar unduhan dapat dilanjutkan. Full flat mencakup sekitar 24.000 row. Pastikan kuota Drive/Colab cukup.
+5. `EXPORT_ONLY` melewati data dan training lalu memakai checkpoint pada `ktp-ai-output/checkpoints/best`. Sumber checkpoint dapat diubah di konfigurasi notebook.
 
-- Primary: [cloverx-id/indonesian-id-card-dummy](https://huggingface.co/datasets/cloverx-id/indonesian-id-card-dummy).
-- Original: [cloverxion/KTP-INDONESIA-INDONESIAN-ID-CARD-DUMMY-24K](https://huggingface.co/datasets/cloverxion/KTP-INDONESIA-INDONESIAN-ID-CARD-DUMMY-24K), disebut dataset card sebagai versi original dari primary. Jangan ambil keduanya.
-- Lisensi pada card: CC-BY-4.0; cantumkan atribusi dataset.
-- Config yang terlihat di metadata: `flat` dan `augmented`, masing-masing split `train`.
-- Viewer/card mencatat 24.000 flat dan 108.804 augmented. Metadata Parquet mencatat 12 shard / 12.450.147.842 byte untuk flat dan 55 shard / 22.539.983.349 byte untuk augmented.
-- Flat record memiliki gambar dan `annotations_json`; isinya teks semantik per field serta bounding box `[xmin, ymin, xmax, ymax]`. Belum ada token BIO.
+Jika inspeksi gagal, cell akan berhenti. Field tidak terpetakan dicatat, nilainya tidak dipaksakan. Kolom keluaran adalah string atau `null`; NIK dan RT/RW tidak dikonversi menjadi angka. Pemisahan tempat/tanggal lahir hanya terjadi jika tanggal eksplisit cocok pola. Split mencoba mengelompokkan NIK identik dan hash gambar yang sama agar dokumen tidak lintas split.
 
-Rincian, sumber angka, batas audit, dan risiko data ada di [dataset audit report](reports/dataset_audit.md). Audit ini metadata-only; konsistensi semua image/annotation, missing files, dan duplikasi belum diperiksa satu per satu. Hard negatives pada subset augmented tidak masuk field extraction awal.
+## Hasil dan keterbatasan
 
-Folder `Generated E-ktp/` dari workspace lama dipertahankan lokal, tetapi tidak lagi menjadi input aktif. Isinya di-ignore Git. Kode training baru tidak bergantung pada format Kaggle/YOLO.
+Drive output berada di `MyDrive/ktp-ai-output/` dengan folder model, processor, schema, evaluation, android, reports, checkpoints, logs, dan cache. Training menyimpan checkpoint epoch/resume dan best model. Metrik mencakup keberhasilan parse JSON, exact field, precision/recall/F1, exact dokumen, NIK, tanggal lahir, serta CER.
 
-## Colab
+Ekspor Donut ke ONNX untuk decoder autoregresif dan KV cache belum dianggap berhasil hanya karena graph bisa dibuat. Kandidat gagal atau belum teruji akan dicatat di `reports/onnx_export_status.json`; notebook tidak mempromosikannya sebagai artefak Android siap deploy. Integrasi offline Android/Expo memerlukan tokenizer, preprocessing gambar, loop decoder dan postprocessing JSON yang sama serta parity di perangkat target. Tidak ada model yang dilatih atau metrik hasil yang diklaim dari pengembangan ini.
 
-Push source dari VS Code ke GitHub, lalu buka satu notebook dari folder `notebooks/` di Google Colab. Pilih runtime GPU sebelum menjalankannya. Notebook akan meminta URL HTTPS repo jika source belum ada di runtime dan mengambil branch `aiDev`. Jangan menaruh token GitHub di notebook atau URL clone. Untuk repo private, clone melalui sesi Colab yang sudah Anda autentikasi.
+Ukuran citra Donut, batas token, pola tanggal dataset, kompatibilitas Optimum, penggunaan kuota Colab, serta pemisahan dokumen harus divalidasi dengan runtime aktual. `QUICK_TEST` adalah pemeriksaan pipeline, bukan bukti kualitas produksi. Dataset sintetis dummy juga tidak membuktikan akurasi pada KTP nyata.
 
-Untuk mengunggah proyek AI ke branch `aiDev` dari terminal VS Code:
-
-```powershell
-git switch aiDev
-git add ai_model_training
-git commit -m "Prepare KTP AI Colab workflow"
-git push -u origin aiDev
-```
-
-Pastikan branch lokal `aiDev` sudah ada dan aktif sebelum menjalankan perintah tersebut.
-
-Buka `KTP_AI_Colab.ipynb` pada branch `aiDev` di GitHub lalu pilih **Open in Colab**, atau buka notebook melalui Colab. Jika source perlu di-clone, notebook mengambil branch `aiDev`. Saat diminta, masukkan URL HTTPS repository tanpa token.
-
-Jalankan cell dari atas ke bawah di runtime yang sama. Setup hanya terjadi sekali: memasang paket Python tanpa mengganti PyTorch CUDA bawaan Colab, memeriksa GPU, memasang Google Drive, dan menyiapkan storage. Cache dan preprocessing dataset direncanakan di `/content/ktp_ai_work`; checkpoint, log, laporan, dan model ekspor berada di `MyDrive/KTP_AI/`.
-
-Satu notebook memiliki bagian berurutan:
-
-1. Environment, source GitHub, dependensi, GPU, dan Drive.
-2. Audit metadata repository/shard tanpa mengunduh row atau gambar.
-3. Dataset preparation, menunggu implementasi OCR alignment.
-4. Rule-based baseline, menunggu input OCR-aligned.
-5. Custom training, gated sampai anotasi/split tersedia; checkpoint tersimpan dan dapat di-resume di Drive.
-6. Evaluasi test set.
-7. ONNX export dan perbandingan runtime, gated sampai checkpoint tersedia.
-
-Bagian sesudah audit menampilkan prasyarat dan berhenti pada tahap yang datanya belum siap. Saat alignment tersedia, alur targetnya:
-
-1. Dataset preparation menghasilkan anotasi token BIO tervalidasi dan split dokumen.
-2. Baseline rule-based dan model menggunakan split yang sama.
-3. Training menyimpan checkpoint per epoch ke Drive dan bisa resume dari `last.pt`.
-4. Evaluation membaca test split yang tidak dipakai untuk memilih hyperparameter.
-5. ONNX export memerlukan checkpoint dan harus lolos pemeriksaan graph serta perbandingan PyTorch/ONNX Runtime.
-
-Untuk mengambil artefak ke VS Code, unduh folder `KTP_AI/exports` dan laporan dari Google Drive. Jangan commit dataset, checkpoint, atau ekspor model ke GitHub.
-
-## Konfigurasi dan source
-
-- `config/dataset.yaml`: Hugging Face repository, subset, ukuran metadata, schema, dan lokasi Colab.
-- `config/model.yaml`: input feature, label BIO, dan arsitektur ringan.
-- `config/training.yaml`: seed, optimisasi, checkpoint, dan metrik.
-- `requirements.txt`: paket data, Hugging Face, evaluasi, dan ONNX.
-- `requirements-colab.txt`: dependency Colab; PyTorch disediakan runtime GPU.
-- `scripts/audit_dataset.py`: audit repository/split/shard metadata tanpa mengambil row atau image.
-- `scripts/build_notebooks.py`: membuat ulang satu notebook Colab berurutan dari template.
-- `src/`: komponen Python yang masih reusable dari implementasi sebelumnya; alignment masih merupakan pekerjaan lanjutan.
-
-Dataset, cache, anotasi kerja, split, checkpoint, ekspor, dan log lokal di-ignore oleh Git. Laporan metadata audit yang tidak berisi record identitas tetap disimpan di repository.
-
-## Yang belum dilakukan
-
-- Tidak ada data dataset yang diunduh.
-- Tidak ada OCR-to-ground-truth alignment atau anotasi BIO yang dibuat.
-- Tidak ada model yang dilatih dan tidak ada metrik akurasi yang diklaim.
-- Belum ada klaim ONNX atau Android siap deploy.
-- Tahap berikutnya adalah implementasi loader/alignment yang memakai flat field annotations lalu membandingkannya dengan output OCR yang realistis, sebelum training.
+Paket utama diatur melalui `requirements.txt`; Colab menggunakan `requirements-colab.txt` agar PyTorch CUDA yang sudah disediakan runtime tidak terganti. `scripts/build_notebooks.py` membangun satu notebook gabungan.

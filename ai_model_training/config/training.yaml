@@ -1,19 +1,27 @@
 seed: 42
-run_name: ktp_token_classifier_v0_1_0
-epochs: 30
-batch_size: 32
-learning_rate: 0.001
-weight_decay: 0.0001
-early_stopping_patience: 5
+run_modes: [QUICK_TEST, FULL_TRAIN, EXPORT_ONLY]
+quick_test:
+  config: flat
+  rows: 64
+  epochs: 1
+full_train:
+  config: flat
+  rows: 24000
+  epochs: 12
+  minimum_free_local_gib: 32
+batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 0.00003
+mixed_precision: fp16
+gradient_checkpointing: true
+early_stopping_patience: 3
 checkpoint_every_epoch: true
 resume_from_latest: true
-device: auto
 evaluation:
-  primary_metrics:
-    - per_field_precision
-    - per_field_recall
-    - per_field_f1
-    - per_field_exact_accuracy
-    - exact_field_match
-    - document_exact_match
-    - ocr_alignment_rate
+  - json_parse_success_rate
+  - exact_match_per_field
+  - field_precision_recall_f1
+  - document_exact_match
+  - nik_exact_match
+  - birth_date_exact_match
+  - character_error_rate
