@@ -9,4 +9,5 @@ Pillow>=10.0,<13.0
 PyYAML>=6.0,<7.0
 requests>=2.31,<3.0
 scikit-learn>=1.5,<2.0
+sentencepiece==0.2.2
 transformers>=4.45,<5.0

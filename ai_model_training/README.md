@@ -28,3 +28,7 @@ Ekspor Donut ke ONNX untuk decoder autoregresif dan KV cache belum dianggap berh
 Ukuran citra Donut, batas token, pola tanggal dataset, kompatibilitas Optimum, penggunaan kuota Colab, serta pemisahan dokumen harus divalidasi dengan runtime aktual. `QUICK_TEST` adalah pemeriksaan pipeline, bukan bukti kualitas produksi. Dataset sintetis dummy juga tidak membuktikan akurasi pada KTP nyata.
 
 Paket utama diatur melalui `requirements.txt`; Colab menggunakan `requirements-colab.txt` agar PyTorch CUDA yang sudah disediakan runtime tidak terganti. `scripts/build_notebooks.py` membangun satu notebook gabungan.
+
+### Jika tokenizer gagal dengan Protobuf `VersionError`
+
+Dependency mengunci `sentencepiece==0.2.2`. SentencePiece 0.2.3 membawa protobuf bindings yang dibuat untuk runtime protobuf lebih baru dan bertabrakan dengan protobuf 6.x pada sebagian image Colab. Setelah memperbarui notebook/dependency, **restart runtime**, lalu jalankan notebook dari cell pertama agar versi pin diterapkan sebelum `DonutProcessor` diimpor. Cell setup juga memeriksa import protobuf SentencePiece dan menghentikan proses dengan pesan jika versinya belum cocok.

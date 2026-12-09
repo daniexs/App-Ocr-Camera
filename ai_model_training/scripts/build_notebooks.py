@@ -53,6 +53,15 @@ if not (repo_root / "ai_model_training").is_dir():
 project_root = repo_root / "ai_model_training"
 os.chdir(project_root)
 subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements-colab.txt"], check=True)
+# SentencePiece 0.2.3 bundles protobuf code generated for runtime 7.36.1,
+# while some Colab images still ship protobuf 6.x. Pin 0.2.2 and verify now.
+import importlib.metadata as package_metadata
+print("SentencePiece:", package_metadata.version("sentencepiece"))
+import sentencepiece.sentencepiece_model_pb2
+import google.protobuf
+print("Protobuf runtime:", google.protobuf.__version__)
+if package_metadata.version("sentencepiece") != "0.2.2":
+    raise RuntimeError("Versi SentencePiece tidak sesuai. Restart runtime Colab, lalu jalankan notebook dari awal.")
 import torch
 if not torch.cuda.is_available():
     raise RuntimeError("GPU CUDA tidak tersedia. Pilih Colab GPU sebelum melanjutkan.")
