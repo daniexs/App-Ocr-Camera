@@ -138,49 +138,21 @@ else:
     subprocess.run([sys.executable, "scripts/export_onnx.py", "--checkpoint", str(best_checkpoint), "--output", str(run_dir / "exports/ktp_token_classifier.onnx")], check=True)'''),
     ]
 
-    shared_setup = code('''from pathlib import Path
-import json, os, subprocess, sys
-
-SOURCE_BRANCH = "aiDev"
-project_root = Path("/content/ai_model_training")
-if not project_root.exists():
-    repo_root = Path("/content/ktp-repo")
-    if not repo_root.exists():
-        repo_url = input("HTTPS GitHub URL repo (tanpa token): ").strip()
-        if not repo_url.startswith("https://github.com/"):
-            raise ValueError("Gunakan URL HTTPS GitHub; jangan masukkan credential ke notebook.")
-        subprocess.run(["git", "clone", "--depth", "1", "--branch", SOURCE_BRANCH, repo_url, str(repo_root)], check=True)
-    project_root = repo_root / "ai_model_training"
-os.chdir(project_root)
-subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements-colab.txt"], check=True)
-
-from google.colab import drive
-drive.mount("/content/drive")
-work_dir = Path("/content/ktp_ai_work")
-drive_root = Path("/content/drive/MyDrive/KTP_AI")
-run_dir = drive_root / "runs/ktp_token_classifier_v0_1_0"
-checkpoint_dir = run_dir / "checkpoints"
-for directory in [work_dir, work_dir / "hf_cache", checkpoint_dir, run_dir / "exports", drive_root / "reports", run_dir / "logs"]:
-    directory.mkdir(parents=True, exist_ok=True)
-import torch
-print("GPU available:", torch.cuda.is_available())
-if torch.cuda.is_available():
-    print(torch.cuda.get_device_name(0))''')
-    for cells in (audit, prepare, baseline, train, evaluate, export):
-        cells.insert(0, shared_setup)
-
-    contents = {
-        "01_environment_setup.ipynb": notebook("Environment setup", env),
-        "02_dataset_audit.ipynb": notebook("Hugging Face dataset audit", audit),
-        "03_dataset_preparation.ipynb": notebook("Dataset preparation", prepare),
-        "04_baseline_training.ipynb": notebook("Rule-based baseline", baseline),
-        "05_custom_model_training.ipynb": notebook("Custom model training", train),
-        "06_model_evaluation.ipynb": notebook("Model evaluation", evaluate),
-        "07_export_onnx.ipynb": notebook("ONNX export", export),
-    }
-    for filename, value in contents.items():
-        (NOTEBOOKS / filename).write_text(json.dumps(value, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-    print(f"Generated {len(contents)} Colab notebooks in {NOTEBOOKS}")
+    contents = notebook(
+        "Specialized Indonesian KTP AI — Colab workflow",
+        env + audit + prepare + baseline + train + evaluate + export,
+    )
+    target = NOTEBOOKS / "KTP_AI_Colab.ipynb"
+    target.write_text(json.dumps(contents, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    old_notebooks = [
+        "01_environment_setup.ipynb", "02_dataset_audit.ipynb",
+        "03_dataset_preparation.ipynb", "04_baseline_training.ipynb",
+        "05_custom_model_training.ipynb", "06_model_evaluation.ipynb",
+        "07_export_onnx.ipynb",
+    ]
+    for filename in old_notebooks:
+        (NOTEBOOKS / filename).unlink(missing_ok=True)
+    print(f"Generated one sequential Colab notebook: {target}")
 
 
 if __name__ == "__main__":

@@ -4,9 +4,9 @@ Workspace training Python untuk document understanding KTP. Source dikembangkan 
 
 ## Status pekerjaan
 
-Tahap 1 (audit/reset) dan tahap 2 (infrastruktur Colab) sudah disiapkan. Tidak ada full dataset download atau training yang dijalankan. Notebook dataset/model sesudah audit memiliki pemeriksaan prasyarat dan tidak mengarang output bila alignment, split, atau checkpoint belum tersedia.
+Tahap 1 (audit/reset) dan tahap 2 (infrastruktur Colab) sudah disiapkan. Tidak ada full dataset download atau training yang dijalankan. Seluruh alur Colab berada dalam satu notebook dan berurutan dalam satu runtime agar sesi tidak perlu diputus saat berpindah tahap.
 
-Ground truth baru dari Hugging Face bersifat field-level: teks field dan kotak pixel. Itu belum merupakan urutan token OCR ML Kit dengan label BIO. Parser/alignment serta training yang realistis masih harus diselesaikan pada tahap berikutnya sebelum notebook 03–07 dapat menghasilkan hasil model.
+Ground truth baru dari Hugging Face bersifat field-level: teks field dan kotak pixel. Itu belum merupakan urutan token OCR ML Kit dengan label BIO. Parser/alignment serta training yang realistis masih harus diselesaikan pada tahap berikutnya sebelum bagian persiapan data dan training dapat dijalankan.
 
 ## Dataset yang diaudit
 
@@ -23,7 +23,7 @@ Folder `Generated E-ktp/` dari workspace lama dipertahankan lokal, tetapi tidak 
 
 ## Colab
 
-Push source dari VS Code ke GitHub, lalu buka notebook dari folder `notebooks/` di Google Colab. Pilih runtime GPU sebelum menjalankan environment setup. Notebook 01 akan meminta URL HTTPS repo jika source belum ada di runtime. Jangan menaruh token GitHub di notebook atau URL clone. Untuk repo private, clone melalui sesi Colab yang sudah Anda autentikasi.
+Push source dari VS Code ke GitHub, lalu buka satu notebook dari folder `notebooks/` di Google Colab. Pilih runtime GPU sebelum menjalankannya. Notebook akan meminta URL HTTPS repo jika source belum ada di runtime dan mengambil branch `aiDev`. Jangan menaruh token GitHub di notebook atau URL clone. Untuk repo private, clone melalui sesi Colab yang sudah Anda autentikasi.
 
 Untuk mengunggah proyek AI ke branch `aiDev` dari terminal VS Code:
 
@@ -36,21 +36,21 @@ git push -u origin aiDev
 
 Pastikan branch lokal `aiDev` sudah ada dan aktif sebelum menjalankan perintah tersebut.
 
-Buka `01_environment_setup.ipynb` pada branch `aiDev` di GitHub lalu pilih **Open in Colab**, atau buka notebook melalui Colab. Jika source perlu di-clone, notebook mengambil branch `aiDev`. Saat diminta, masukkan URL HTTPS repository tanpa token.
+Buka `KTP_AI_Colab.ipynb` pada branch `aiDev` di GitHub lalu pilih **Open in Colab**, atau buka notebook melalui Colab. Jika source perlu di-clone, notebook mengambil branch `aiDev`. Saat diminta, masukkan URL HTTPS repository tanpa token.
 
-Jalankan `01_environment_setup.ipynb`, lalu `02_dataset_audit.ipynb`. Setup memasang paket Python tanpa mengganti PyTorch CUDA bawaan Colab, memeriksa GPU, memasang Google Drive, dan menyiapkan storage. Cache dan preprocessing dataset direncanakan di `/content/ktp_ai_work`; checkpoint, log, laporan, dan model ekspor berada di `MyDrive/KTP_AI/`.
+Jalankan cell dari atas ke bawah di runtime yang sama. Setup hanya terjadi sekali: memasang paket Python tanpa mengganti PyTorch CUDA bawaan Colab, memeriksa GPU, memasang Google Drive, dan menyiapkan storage. Cache dan preprocessing dataset direncanakan di `/content/ktp_ai_work`; checkpoint, log, laporan, dan model ekspor berada di `MyDrive/KTP_AI/`.
 
-Notebook yang tersedia:
+Satu notebook memiliki bagian berurutan:
 
-1. `01_environment_setup.ipynb` - source GitHub, dependensi, GPU, Drive.
-2. `02_dataset_audit.ipynb` - metadata repository dan shard tanpa mengunduh row/gambar.
-3. `03_dataset_preparation.ipynb` - menunggu implementasi tahap alignment.
-4. `04_baseline_training.ipynb` - menunggu OCR-aligned test data dan evaluator baseline.
-5. `05_custom_model_training.ipynb` - gated sampai anotasi/split tersedia; menyimpan dan resume checkpoint di Drive.
-6. `06_model_evaluation.ipynb` - membaca laporan test tanpa memilih hyperparameter dari test set.
-7. `07_export_onnx.ipynb` - gated sampai checkpoint tersedia, lalu membandingkan output runtime.
+1. Environment, source GitHub, dependensi, GPU, dan Drive.
+2. Audit metadata repository/shard tanpa mengunduh row atau gambar.
+3. Dataset preparation, menunggu implementasi OCR alignment.
+4. Rule-based baseline, menunggu input OCR-aligned.
+5. Custom training, gated sampai anotasi/split tersedia; checkpoint tersimpan dan dapat di-resume di Drive.
+6. Evaluasi test set.
+7. ONNX export dan perbandingan runtime, gated sampai checkpoint tersedia.
 
-Notebook 03–07 sudah dibuat sebagai alur bertahap dan akan berhenti/menampilkan prasyarat bila data atau checkpoint belum ada. Saat tahap alignment sudah tersedia, alur targetnya:
+Bagian sesudah audit menampilkan prasyarat dan berhenti pada tahap yang datanya belum siap. Saat alignment tersedia, alur targetnya:
 
 1. Dataset preparation menghasilkan anotasi token BIO tervalidasi dan split dokumen.
 2. Baseline rule-based dan model menggunakan split yang sama.
@@ -68,7 +68,7 @@ Untuk mengambil artefak ke VS Code, unduh folder `KTP_AI/exports` dan laporan da
 - `requirements.txt`: paket data, Hugging Face, evaluasi, dan ONNX.
 - `requirements-colab.txt`: dependency Colab; PyTorch disediakan runtime GPU.
 - `scripts/audit_dataset.py`: audit repository/split/shard metadata tanpa mengambil row atau image.
-- `scripts/build_notebooks.py`: membuat ulang tujuh notebook dari template.
+- `scripts/build_notebooks.py`: membuat ulang satu notebook Colab berurutan dari template.
 - `src/`: komponen Python yang masih reusable dari implementasi sebelumnya; alignment masih merupakan pekerjaan lanjutan.
 
 Dataset, cache, anotasi kerja, split, checkpoint, ekspor, dan log lokal di-ignore oleh Git. Laporan metadata audit yang tidak berisi record identitas tetap disimpan di repository.
