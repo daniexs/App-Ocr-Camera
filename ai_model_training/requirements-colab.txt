@@ -1,0 +1,2 @@
+# Install these in Colab without replacing Colab's preconfigured CUDA PyTorch.
+-r requirements.txt

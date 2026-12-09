@@ -1,0 +1,50 @@
+architecture: bilstm_token_classifier
+model_version: 0.1.0
+input:
+  text_features: hashed_character_ngrams
+  character_hash_buckets: 2048
+  bbox_features: normalized_xyxy
+  confidence_feature: ocr_confidence
+  feature_dimension: 2053
+hidden_size: 96
+bidirectional: true
+dropout: 0.15
+onnx_opset: 17
+labels:
+  - O
+  - B-PROVINSI
+  - I-PROVINSI
+  - B-KABUPATEN_KOTA
+  - I-KABUPATEN_KOTA
+  - B-NIK
+  - I-NIK
+  - B-NAMA
+  - I-NAMA
+  - B-TEMPAT_TANGGAL_LAHIR
+  - I-TEMPAT_TANGGAL_LAHIR
+  - B-JENIS_KELAMIN
+  - I-JENIS_KELAMIN
+  - B-GOL_DARAH
+  - I-GOL_DARAH
+  - B-ALAMAT
+  - I-ALAMAT
+  - B-RT_RW
+  - I-RT_RW
+  - B-KELURAHAN
+  - I-KELURAHAN
+  - B-KECAMATAN
+  - I-KECAMATAN
+  - B-AGAMA
+  - I-AGAMA
+  - B-STATUS_KAWIN
+  - I-STATUS_KAWIN
+  - B-PEKERJAAN
+  - I-PEKERJAAN
+  - B-KEWARGANEGARAAN
+  - I-KEWARGANEGARAAN
+  - B-BERLAKU
+  - I-BERLAKU
+  - B-KOTA_DIKELUARKAN
+  - I-KOTA_DIKELUARKAN
+  - B-TANGGAL_DIKELUARKAN
+  - I-TANGGAL_DIKELUARKAN

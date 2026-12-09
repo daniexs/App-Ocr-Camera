@@ -1,0 +1,57 @@
+primary_repo_id: cloverx-id/indonesian-id-card-dummy
+original_repo_id: cloverxion/KTP-INDONESIA-INDONESIAN-ID-CARD-DUMMY-24K
+license: cc-by-4.0
+attribution: "Silver Moon (cloverxion) and Earl Pan (thirdprince-id), Indonesian KTP Dataset 24K, Hugging Face, 2026"
+
+# Do not auto-download during audit. The flat subset is the initial KIE source.
+primary_config: flat
+primary_split: train
+primary_declared_rows: 24000
+primary_parquet_shards: 12
+primary_parquet_bytes: 12450147842
+
+# Robustness/detection data; do not mix negative examples into field extraction.
+augmented_config: augmented
+augmented_split: train
+augmented_declared_rows: 108804
+augmented_parquet_shards: 55
+augmented_parquet_bytes: 22539983349
+
+annotation_schema:
+  container_field: annotations_json
+  flattened_text_columns:
+    - nik
+    - nama
+    - tempat_tanggal_lahir
+    - jenis_kelamin
+    - golongan_darah
+    - alamat
+    - rt_rw
+    - kel_desa
+    - kecamatan
+    - agama
+    - status_perkawinan
+    - pekerjaan
+    - kewarganegaraan
+    - berlaku_hingga
+    - provinsi
+    - kota
+    - penerbitan_kota
+    - penerbitan_tanggal
+  bbox_format: pixel_xyxy
+  token_level_bio: false
+
+storage:
+  colab_work_dir: /content/ktp_ai_work
+  drive_root: /content/drive/MyDrive/KTP_AI
+  dataset_cache: /content/ktp_ai_work/hf_cache
+  checkpoint_dir: /content/drive/MyDrive/KTP_AI/runs/ktp_token_classifier_v0_1_0/checkpoints
+  export_dir: /content/drive/MyDrive/KTP_AI/runs/ktp_token_classifier_v0_1_0/exports
+  report_dir: /content/drive/MyDrive/KTP_AI/reports
+
+splits:
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  group_key: document_id
+  seed: 42

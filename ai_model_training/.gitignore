@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+notebooks/.ipynb_checkpoints/
+reports/*
+!reports/dataset_audit.md
+datasets/
+checkpoints/
+exports/
+Generated E-ktp/

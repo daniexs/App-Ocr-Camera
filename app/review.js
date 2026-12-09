@@ -5,14 +5,14 @@ import { StatusBar } from 'expo-status-bar';
 import { FIELDS, useFlow } from '../src/FlowContext';
 
 export default function ReviewPage() {
-  const { documentType, photo, form, setForm, busy, message, recognizedText, submit, reset } = useFlow();
+  const { documentType, photo, previewPhoto, form, setForm, busy, message, recognizedText, submit, reset } = useFlow();
   return (
     <SafeAreaView style={s.safe} edges={['left', 'right', 'bottom']}>
       <StatusBar style="dark" />
       <KeyboardAvoidingView style={s.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
           <Text style={s.eyebrow}>TINJAU HASIL PEMBACAAN</Text><Text style={s.title}>Periksa data{ '\n' }sebelum dikirim</Text><Text style={s.description}>Pastikan ejaan nama dan alamat sudah benar. Anda bisa mengubah setiap kolom.</Text>
-          {photo && <Image source={{ uri: photo }} style={s.preview} resizeMode="cover" />}
+          {(previewPhoto || photo) && <Image source={{ uri: previewPhoto || photo }} style={s.preview} resizeMode="contain" />}
           <View style={s.formHeading}><Text style={s.label}>DATA {documentType.toUpperCase()}</Text><Text style={s.badge}>✎ DAPAT DIEDIT</Text></View>
           {message ? <View style={s.notice}><Text style={s.noticeText}>{message}</Text></View> : null}
           {recognizedText ? <View style={s.rawText}><Text style={s.rawTextTitle}>Teks yang terbaca di perangkat</Text><Text selectable style={s.rawTextBody}>{recognizedText}</Text></View> : null}
