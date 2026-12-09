@@ -25,15 +25,18 @@ Folder `Generated E-ktp/` dari workspace lama dipertahankan lokal, tetapi tidak 
 
 Push source dari VS Code ke GitHub, lalu buka notebook dari folder `notebooks/` di Google Colab. Pilih runtime GPU sebelum menjalankan environment setup. Notebook 01 akan meminta URL HTTPS repo jika source belum ada di runtime. Jangan menaruh token GitHub di notebook atau URL clone. Untuk repo private, clone melalui sesi Colab yang sudah Anda autentikasi.
 
-Untuk mendorong hanya proyek AI dari terminal VS Code:
+Untuk mengunggah proyek AI ke branch `aiDev` dari terminal VS Code:
 
 ```powershell
+git switch aiDev
 git add ai_model_training
 git commit -m "Prepare KTP AI Colab workflow"
-git push
+git push -u origin aiDev
 ```
 
-Buka `01_environment_setup.ipynb` di GitHub lalu pilih **Open in Colab**, atau buka notebook melalui Colab. Saat diminta, masukkan URL HTTPS repository tanpa token.
+Pastikan branch lokal `aiDev` sudah ada dan aktif sebelum menjalankan perintah tersebut.
+
+Buka `01_environment_setup.ipynb` pada branch `aiDev` di GitHub lalu pilih **Open in Colab**, atau buka notebook melalui Colab. Jika source perlu di-clone, notebook mengambil branch `aiDev`. Saat diminta, masukkan URL HTTPS repository tanpa token.
 
 Jalankan `01_environment_setup.ipynb`, lalu `02_dataset_audit.ipynb`. Setup memasang paket Python tanpa mengganti PyTorch CUDA bawaan Colab, memeriksa GPU, memasang Google Drive, dan menyiapkan storage. Cache dan preprocessing dataset direncanakan di `/content/ktp_ai_work`; checkpoint, log, laporan, dan model ekspor berada di `MyDrive/KTP_AI/`.
 

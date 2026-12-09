@@ -38,6 +38,7 @@ def main() -> None:
         code('''from pathlib import Path
 import os, subprocess, sys
 
+SOURCE_BRANCH = "aiDev"
 project_root = Path("/content/ai_model_training")
 if not project_root.exists():
     repo_root = Path("/content/ktp-repo")
@@ -45,7 +46,7 @@ if not project_root.exists():
         repo_url = input("HTTPS GitHub URL repo (tanpa token): ").strip()
         if not repo_url.startswith("https://github.com/"):
             raise ValueError("Gunakan URL HTTPS GitHub; jangan masukkan credential ke notebook.")
-        subprocess.run(["git", "clone", "--depth", "1", repo_url, str(repo_root)], check=True)
+        subprocess.run(["git", "clone", "--depth", "1", "--branch", SOURCE_BRANCH, repo_url, str(repo_root)], check=True)
     project_root = repo_root / "ai_model_training"
 if not project_root.is_dir():
     raise FileNotFoundError(f"Folder source tidak ditemukan: {project_root}")
@@ -140,6 +141,7 @@ else:
     shared_setup = code('''from pathlib import Path
 import json, os, subprocess, sys
 
+SOURCE_BRANCH = "aiDev"
 project_root = Path("/content/ai_model_training")
 if not project_root.exists():
     repo_root = Path("/content/ktp-repo")
@@ -147,7 +149,7 @@ if not project_root.exists():
         repo_url = input("HTTPS GitHub URL repo (tanpa token): ").strip()
         if not repo_url.startswith("https://github.com/"):
             raise ValueError("Gunakan URL HTTPS GitHub; jangan masukkan credential ke notebook.")
-        subprocess.run(["git", "clone", "--depth", "1", repo_url, str(repo_root)], check=True)
+        subprocess.run(["git", "clone", "--depth", "1", "--branch", SOURCE_BRANCH, repo_url, str(repo_root)], check=True)
     project_root = repo_root / "ai_model_training"
 os.chdir(project_root)
 subprocess.run([sys.executable, "-m", "pip", "install", "-r", "requirements-colab.txt"], check=True)
