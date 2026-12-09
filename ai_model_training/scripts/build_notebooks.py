@@ -119,12 +119,19 @@ SCHEMA = {
  "kewarganegaraan":"kewarganegaraan", "berlaku_hingga":"berlaku_hingga"
 }
 FIELD_ALIASES = {
- "provinsi":["provinsi"], "kabupaten_kota":["kabupaten_kota","kabupaten/kota"],
- "nik":["nik"], "nama":["nama"], "tempat_tanggal_lahir":["tempat_tanggal_lahir","tempat tanggal lahir"],
- "jenis_kelamin":["jenis_kelamin","jenis kelamin"], "golongan_darah":["golongan_darah","golongan darah"],
- "alamat":["alamat"], "rt_rw":["rt_rw","rt/rw"], "kelurahan_desa":["kelurahan_desa","kel/desa","kelurahan/desa"],
- "kecamatan":["kecamatan"], "agama":["agama"], "status_perkawinan":["status_perkawinan","status perkawinan"],
- "pekerjaan":["pekerjaan"], "kewarganegaraan":["kewarganegaraan"], "berlaku_hingga":["berlaku_hingga","berlaku hingga"]
+ # Observed keys in annotations_json.text_fields from the flat config.
+ "provinsi":["provinsi","provinsi_header"],
+ "kabupaten_kota":["kabupaten_kota","kabupaten/kota","kota_header"],
+ "nik":["nik","nik_value"], "nama":["nama","nama_value"],
+ "tempat_tanggal_lahir":["tempat_tanggal_lahir","tempat tanggal lahir","ttl_value"],
+ "jenis_kelamin":["jenis_kelamin","jenis kelamin","gender_value"],
+ "golongan_darah":["golongan_darah","golongan darah","goldarah_value"],
+ "alamat":["alamat","alamat_value"], "rt_rw":["rt_rw","rt/rw","rt_rw_value"],
+ "kelurahan_desa":["kelurahan_desa","kel/desa","kelurahan/desa","kel_desa_value"],
+ "kecamatan":["kecamatan","kecamatan_value"], "agama":["agama","agama_value"],
+ "status_perkawinan":["status_perkawinan","status perkawinan","status_value"],
+ "pekerjaan":["pekerjaan","pekerjaan_value"], "kewarganegaraan":["kewarganegaraan","wni_value"],
+ "berlaku_hingga":["berlaku_hingga","berlaku hingga","berlaku_value"]
 }
 def canonical_key(value): return re.sub(r"[^a-z0-9]+", "_", value.casefold()).strip("_")
 CANONICAL_ALIASES = {canonical_key(alias) for aliases in FIELD_ALIASES.values() for alias in aliases}
@@ -135,10 +142,17 @@ def row_to_json(row):
     by_key = {canonical_key(k): v["text"] for k,v in ann.items()}
     out = {key: None for key in SCHEMA}
     for target, aliases in FIELD_ALIASES.items():
+        if target == "tempat_tanggal_lahir":
+            continue
         for alias in aliases:
             alias = canonical_key(alias)
             if alias in by_key:
                 out[target] = by_key[alias]; break
+    # Header annotations include their printed prefix; normalize only those known labels.
+    if out["provinsi"]:
+        out["provinsi"] = re.sub(r"^PROVINSI\\s+", "", out["provinsi"], flags=re.I).strip() or None
+    if out["kabupaten_kota"]:
+        out["kabupaten_kota"] = re.sub(r"^(KABUPATEN|KOTA)\\s+", "", out["kabupaten_kota"], flags=re.I).strip() or None
     combined = None
     # Place/date are split only when a date pattern is explicitly present.
     combined = next((by_key[a] for a in FIELD_ALIASES["tempat_tanggal_lahir"] if a in by_key), None)

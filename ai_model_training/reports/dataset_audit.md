@@ -27,7 +27,9 @@ Untuk field extraction tahap awal, gunakan hanya `flat`. Jangan campurkan hard n
 
 Viewer menampilkan kolom gambar, nama file, dimensi, field teks yang diratakan, card bounding box, dan `annotations_json`. Field teks mencakup NIK, nama, tempat/tanggal lahir, jenis kelamin, golongan darah, alamat, RT/RW, kelurahan, kecamatan, agama, status perkawinan, pekerjaan, kewarganegaraan, masa berlaku, provinsi, kota, kota/tanggal penerbitan.
 
-Contoh record menunjukkan `annotations_json.text_fields` berisi teks per field dan bounding box `[xmin, ymin, xmax, ymax]` dalam pixel. JSON asli/versi lama juga mendokumentasikan polygon `bounding_box_3d` serta kotak tight. Record contoh memiliki annotations untuk field tetapi tidak memberikan sequence OCR token BIO. Jadi ground truth ini belum dapat langsung dianggap sebagai label BIO hasil Google ML Kit.
+Contoh record menunjukkan `annotations_json.text_fields` berisi teks per field dan bounding box `[xmin, ymin, xmax, ymax]` dalam pixel. Pemeriksaan langsung pada tiga row `flat` mengonfirmasi key anotasi aktual seperti `Provinsi_Header`, `Kota_Header`, `NIK_Value`, `Nama_Value`, `TTL_Value`, `Gender_Value`, `GolDarah_Value`, `Alamat_Value`, `RT_RW_Value`, `Kel_Desa_Value`, `Kecamatan_Value`, `Agama_Value`, `Status_Value`, `Pekerjaan_Value`, `WNI_Value`, dan `Berlaku_Value`. Prefix header tercetak di teks provinsi/kabupaten; `TTL_Value` menggabungkan tempat dan tanggal lahir. Key seperti `Penerbitan_Kota_Value` dan `Penerbitan_Tanggal_Value` adalah field tambahan. Area foto/tanda tangan juga muncul sebagai anotasi tanpa teks dan tidak menjadi field JSON.
+
+JSON asli/versi lama juga mendokumentasikan polygon `bounding_box_3d` serta kotak tight. Record contoh memiliki annotations untuk field tetapi tidak memberikan sequence OCR token BIO. Jadi ground truth ini belum dapat langsung dianggap sebagai label BIO hasil Google ML Kit.
 
 ## Konsistensi dan risiko
 
